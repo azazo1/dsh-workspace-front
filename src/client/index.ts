@@ -4,11 +4,13 @@
  * Workspace 行的 "..." 在 0.1.7-rc.2 里还不是 slot, 菜单里只有重命名和删除工作区.
  * 这里在那张菜单打开后补一行, 并把该 Workspace 插到列表最前.
  * 行的 class 从旁边的重命名项抄来, 大小和样式跟那两项一致.
+ * 另外在拖动 Workspace 行时补上边缘滚动, 长列表里也能拖到看不见的位置.
  */
 import type { Context } from '@deepseek-ai/cordis'
 import type { WorkspaceId } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
+import { installWorkspaceDragScroll } from './drag-scroll.ts'
 import { en, LOCALE_NS, zh } from './locales.ts'
 import { installWorkspaceMenu } from './workspace-menu.ts'
 
@@ -41,4 +43,8 @@ export function apply(ctx: Context): void {
     moveToFront,
     warn: message => { ctx.logger.error(message) },
   }), 'dsh-workspace-front: workspace menu row')
+
+  ctx.effect(() => installWorkspaceDragScroll({
+    log: message => { ctx.logger.debug(message) },
+  }), 'dsh-workspace-front: workspace drag scroll')
 }
