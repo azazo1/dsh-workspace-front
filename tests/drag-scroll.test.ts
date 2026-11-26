@@ -81,6 +81,19 @@ describe('scrollChain', () => {
     assert.equal(scrollChain(box(0, 300, 100), box(0, 800, 300), -40), 0)
   })
 
+  it('把未被容器接受的滚动距离交给下一层', () => {
+    const viewport: ScrollBox = {
+      scrollHeight: 800,
+      clientHeight: 300,
+      get scrollTop() { return 0 },
+      set scrollTop(_value: number) {},
+    }
+    const list = box(0, 800, 300)
+    assert.equal(scrollChain(viewport, list, 40), 40)
+    assert.equal(list.scrollTop, 40)
+    assert.equal(scrollChain(viewport, null, 40), 0)
+  })
+
   it('skips a missing scroller', () => {
     assert.equal(scrollChain(null, box(0, 800, 300), 40), 40)
     assert.equal(scrollChain(box(120, 300, 100), null, -40), -40)

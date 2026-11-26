@@ -103,7 +103,8 @@ function shift(box: ScrollBox, delta: number): number {
   const max = Math.max(0, box.scrollHeight - box.clientHeight)
   const next = Math.min(Math.max(before + delta, 0), max)
   box.scrollTop = next
-  return next - before
+  // 以浏览器实际接受的距离为准, 未移动的部分仍需交给下一个容器.
+  return box.scrollTop - before
 }
 
 /**
@@ -206,10 +207,19 @@ export function installWorkspaceDragScroll(options: DragScrollOptions): () => vo
     const list = listArea()
     if (list === null) return
     const rect = list.getBoundingClientRect()
-    if (session.pointerX < rect.left || session.pointerX > rect.right) return
-    const pull = edgePull(session.pointerY, rect.top, rect.bottom, EDGE_PX, MAX_SPEED_PX)
+    const viewport = scrollport()
+    const clip = viewport?.getBoundingClientRect()
+    // 长列表的元素边界可能在侧栏外. 感应带必须跟随实际可见区域,
+    // 否则展开的大工作区会把底部感应带推到屏幕外.
+    const top = Math.max(0, rect.top, clip?.top ?? 0)
+    const bottom = Math.min(window.innerHeight, rect.bottom, clip?.bottom ?? window.innerHeight)
+    const left = Math.max(0, rect.left, clip?.left ?? 0)
+    const right = Math.min(window.innerWidth, rect.right, clip?.right ?? window.innerWidth)
+    if (bottom <= top || right <= left) return
+    if (session.pointerX < left || session.pointerX > right) return
+    const pull = edgePull(session.pointerY, top, bottom, Math.min(EDGE_PX, (bottom - top) / 2), MAX_SPEED_PX)
     if (pull === 0) return
-    if (scrollChain(scrollport(), list, pull) === 0) return
+    if (scrollChain(viewport, list, pull) === 0) return
     session.scrolled = true
     syncDragTarget(session, false)
     session.frame = requestAnimationFrame(tick)
