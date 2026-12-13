@@ -18,10 +18,10 @@ export interface WorkspaceOrderItem {
  * @param workspaceId - 三个点所属的 Workspace.
  * @returns 当前第一项的 id, 或 null 表示不需要移动.
  */
-export function frontAnchor(
-  items: readonly WorkspaceOrderItem[],
+export function frontAnchor<T extends WorkspaceOrderItem>(
+  items: readonly T[],
   workspaceId: string,
-): string | null {
+): T['workspaceId'] | null {
   const first = items[0]
   if (first === undefined) return null
   if (!items.some(item => item.workspaceId === workspaceId)) return null

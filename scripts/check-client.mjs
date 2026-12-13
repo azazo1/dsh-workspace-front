@@ -38,13 +38,14 @@ if (handoff.id !== pluginId) {
 }
 
 const exports = handoff.factory((spec) => {
+  if (spec === '@deepseek-ai/dsh-client-ui-primitives/client') return { IconChevronUpOutlineRegular: () => null }
   throw new Error(`unexpected require: ${spec}`)
 })
 
 if (typeof exports.apply !== 'function') {
   throw new Error('factory did not export apply')
 }
-for (const service of ['locale', 'workspaces']) {
+for (const service of ['locale', 'workspaces', 'slots', 'contextMenus']) {
   if (!Array.isArray(exports.inject) || !exports.inject.includes(service)) {
     throw new Error(`unexpected inject: ${JSON.stringify(exports.inject)}`)
   }
