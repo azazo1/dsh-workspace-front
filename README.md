@@ -2,7 +2,7 @@
 
 在 Workspace 行的 "..." 菜单里加一项: 把这个 Workspace 插到侧栏列表最前.
 
-支持 DeepSeek Harness `^0.3.0-rc.1`. 通过 `contextMenus` 注册到工作区三点菜单和右键菜单, 由宿主统一渲染.
+支持 DeepSeek Harness `^0.4.0-rc.1`. 通过 `contextMenus` 注册到工作区三点菜单和右键菜单, 由宿主统一渲染.
 
 这一项每次都在. 这个 Workspace 已经排在最前时, 它按内建行的禁用样式置灰, 而不是整行消失.
 
